@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cross-standard-benchmark"
+version = "0.2.0"
+description = "Cross-standard LLM-agent querying benchmark for MIMIC-IV (RAW / OMOP / FHIR)"
+requires-python = ">=3.10"
+# Runtime deps are provided by the conda env `qauq_vllm` (vllm 0.19.1, duckdb 1.5.2,
+# pandas 3.0, pyarrow 24). Listed here for documentation; not pip-installed in-place.
+dependencies = [
+    "duckdb>=1.5",
+    "pandas>=2.0",
+    "pyarrow>=14",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+# Code is distributed by domain (project reorganized 2026-06-22): each package lives with its data —
+#   code/core  ·  data/raw_data/sources  ·  data/GT/gtbuild  ·  results/analysis  ·  code/configs
+# Importability is provided by a .pth file in the env site-packages listing these four roots
+# (csdb_reorg.pth); pytest reproduces it via `pythonpath` below.
+[tool.setuptools.packages.find]
+where = ["code", "data/raw_data", "data/GT", "results"]
+
+[tool.pytest.ini_options]
+testpaths = ["code/tests"]
+pythonpath = ["code", "data/raw_data", "data/GT", "results"]
